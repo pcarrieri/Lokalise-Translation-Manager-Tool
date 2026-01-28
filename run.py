@@ -86,7 +86,8 @@ import json
 from pathlib import Path
 
 ROOT_DIR = Path(__file__).resolve().parent
-sys.path.insert(0, str(ROOT_DIR))
+# Add src directory to path for package imports
+sys.path.insert(0, str(ROOT_DIR / "src"))
 
 standard_libraries = [
     'os', 're', 'csv', 'time', 'threading', 'subprocess',
@@ -226,8 +227,11 @@ def get_user_config() -> None:
     """
     Setup or validate user configuration file.
 
-    Creates config/user_config.json with interactive prompts on first run.
-    On subsequent runs, validates that the config file exists.
+    This function validates all configuration values and interactively prompts
+    the user for any missing or invalid values. It checks:
+    - Lokalise credentials (project_id, api_key)
+    - OpenAI API key
+    - Project paths (iOS, Android) - validates they exist on disk
 
     Configuration Structure:
         {
@@ -244,57 +248,31 @@ def get_user_config() -> None:
             }
         }
 
-    Prompts (First-Time Only):
-        1. Lokalise project_id
-        2. Lokalise api_key
-        3. OpenAI API key
-        4. iOS project directory path
-        5. Android project directory path
+    Behavior:
+        - First run: Prompts for all required values
+        - Subsequent runs: Validates existing values, prompts only for missing/invalid ones
+        - Path validation: Checks if configured paths exist on disk
+        - Interactive: User can skip optional values by pressing Enter
 
     Note:
         - Creates config directory if it doesn't exist
         - Saves configuration as formatted JSON (indent=4)
-        - Does not validate API keys or paths
-        - Only runs interactive prompts if config doesn't exist
-
-    Example First-Time Output:
-        First-time setup: please enter your configuration.
-        Enter your Lokalise project_id: 123456789abcdef.12345678
-        Enter your Lokalise api_key: your_key_here
-        Enter your OpenAI API key: sk-your_key_here
-        Enter the path to the iOS project directory: /Users/me/ios
-        Enter the path to the Android project directory: /Users/me/android
-
-        ✔ Configuration saved to config/user_config.json.
-
-    Example Subsequent Output:
-        ✔ Configuration already exists at config/user_config.json.
+        - Validates that paths actually exist on disk
+        - Allows skipping iOS/Android paths if not needed
     """
-    config_dir = Path("config")
-    config_file = config_dir / "user_config.json"
-    config_dir.mkdir(exist_ok=True)
+    from lokalise_translation_manager.paths import validate_and_update_config
+
+    config_file = Path("config") / "user_config.json"
 
     if not config_file.exists():
-        print("\nFirst-time setup: please enter your configuration.")
-        config = {
-            "lokalise": {
-                "project_id": input("Enter your Lokalise project_id: ").strip(),
-                "api_key": input("Enter your Lokalise api_key: ").strip()
-            },
-            "openai": {
-                "api_key": input("Enter your OpenAI API key: ").strip()
-            },
-            "project_paths": {
-                "ios": input("Enter the path to the iOS project directory: ").strip(),
-                "android": input("Enter the path to the Android project directory: ").strip()
-            }
-        }
-
-        with open(config_file, 'w') as f:
-            json.dump(config, f, indent=4)
-        print(f"\n✔ Configuration saved to {config_file}.")
+        print("\n🔧 First-time setup: configuring the tool...")
     else:
-        print(f"✔ Configuration already exists at {config_file}.")
+        print(f"\n🔍 Validating configuration at {config_file}...")
+
+    # Use centralized validation which handles all prompts
+    validate_and_update_config()
+
+    print("✔ Configuration validated.")
 
 def main() -> None:
     """

@@ -59,6 +59,11 @@ import json
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
+from lokalise_translation_manager.paths import (
+    PLUGINS_CONFIG_FILE as CONFIG_FILE,
+    PLUGINS_DIR,
+)
+
 try:
     from colorama import Fore
     color_enabled = True
@@ -69,10 +74,6 @@ except ImportError:
         GREEN = ''
         YELLOW = ''
         RED = ''
-
-BASE_DIR = Path(__file__).resolve().parent.parent.parent
-CONFIG_FILE = BASE_DIR / "config" / "plugins_config.json"
-PLUGINS_DIR = BASE_DIR / "lokalise_translation_manager" / "plugins"
 
 DEFAULT_CONFIG = {
     "_comment": "Plugin Configuration File - Enable/Disable plugins without deleting them",

@@ -56,6 +56,13 @@ from pathlib import Path
 from .csv_utils import detect_csv_delimiter
 from .language_config import get_lokalise_mappings
 
+from lokalise_translation_manager.paths import (
+    MERGED_RESULT_FILE,
+    EN_TRANSLATIONS_FILE,
+    MERGED_TRANSLATIONS_RESULT_FILE as OUTPUT_FILE,
+    INTERMEDIATE_DIR as READY_DIR,
+)
+
 try:
     from colorama import init, Fore, Style
     from tabulate import tabulate
@@ -63,13 +70,6 @@ try:
     init(autoreset=True)
 except ImportError:
     colorama_available = False
-
-BASE_DIR = Path(__file__).resolve().parent.parent
-REPORTS_DIR = BASE_DIR.parent / "reports"
-READY_DIR = BASE_DIR.parent / "ready_to_be_translated"
-MERGED_RESULT_FILE = REPORTS_DIR / "merged_result.csv"
-EN_TRANSLATIONS_FILE = REPORTS_DIR / "en_translations.csv"
-OUTPUT_FILE = READY_DIR / "merged_translations_result.csv"
 
 # Supported language mappings loaded from centralized config (config/supported_languages.json)
 # To add/remove languages, edit the config file instead of this code

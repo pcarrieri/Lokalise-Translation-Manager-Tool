@@ -4,18 +4,21 @@ trap cleanup EXIT
 
 cleanup() {
   if [ -f /tmp/vite.pid ]; then
-    echo "\n🧹 Cleanup: chiusura server React..."
+    echo "\n🧹 Cleanup: shutting down React server..."
     kill "$(cat /tmp/vite.pid)" 2>/dev/null
     rm /tmp/vite.pid
   fi
   if [ -f /tmp/flask.pid ]; then
-    echo "🧹 Cleanup: chiusura server Flask..."
+    echo "🧹 Cleanup: shutting down Flask server..."
     kill "$(cat /tmp/flask.pid)" 2>/dev/null
     rm /tmp/flask.pid
   fi
 }
 
-cd "$(dirname "$0")"
+# Navigate to project root (bin's parent directory)
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+PROJECT_ROOT="$(dirname "$SCRIPT_DIR")"
+cd "$PROJECT_ROOT"
 
 echo "🔍 Checking for Python 3.8+ ..."
 
@@ -60,40 +63,59 @@ source venv/bin/activate
 
 echo "✅ Virtual environment activated."
 
+# Install main dependencies
+echo "📦 Installing dependencies..."
+pip install -r requirements.txt --quiet
+
+# ============================================================
+# STEP 1: Run the main translation tool
+# ============================================================
+echo ""
+echo "🚀 Launching Lokalise Translation Manager Tool..."
+$PYTHON_COMMAND run.py
+
+# ============================================================
+# STEP 2: Start web servers AFTER tool execution completes
+# ============================================================
+echo ""
+echo "📊 Starting Web UI to view generated reports..."
+
 # Kill existing process on port 5050 if needed
 if lsof -i :5050 &>/dev/null; then
-  echo "🛑 Porta 5050 occupata, chiudo il processo esistente..."
+  echo "🛑 Port 5050 busy, killing existing process..."
   PID=$(lsof -ti :5050)
-  kill -9 $PID
+  kill -9 $PID 2>/dev/null
 fi
 
 # Kill existing process on port 5173 if needed
 if lsof -i :5173 &>/dev/null; then
-  echo "🛑 Porta 5173 occupata, chiudo il processo esistente..."
+  echo "🛑 Port 5173 busy, killing existing process..."
   PID=$(lsof -ti :5173)
-  kill -9 $PID
+  kill -9 $PID 2>/dev/null
 fi
 
 # Start Flask backend
 (
-  echo "🚀 Starting Flask backend..."
   cd webapp/backend
-  pip install -r requirements.txt
+  pip install -r requirements.txt --quiet
   python app.py & echo $! > /tmp/flask.pid
 ) &
 
 # Start React frontend
 (
-  echo "⚛️ Starting React frontend..."
   cd webapp/frontend
-  npm install
+  npm install --silent
   npm run dev & echo $! > /tmp/vite.pid
 ) &
 
+# Wait for servers to start
+echo "⏳ Waiting for servers to start..."
 sleep 5
 
-echo "🚀 Launching Lokalise Translation Manager Tool..."
-$PYTHON_COMMAND run.py
+# Open browser automatically
+echo "🌐 Opening browser at http://localhost:5173 ..."
+open http://localhost:5173 2>/dev/null || xdg-open http://localhost:5173 2>/dev/null || echo "⚠️  Could not open browser automatically. Please open http://localhost:5173 manually."
 
 echo ""
-read -p "🔚 Press ENTER to close this window..."
+echo "✅ Web UI is running. Press ENTER to close servers and exit."
+read -p ""

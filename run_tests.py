@@ -27,9 +27,14 @@ Requirements:
 """
 
 import sys
+import os
 import argparse
 import subprocess
 from pathlib import Path
+
+# Add src to path for imports
+ROOT_DIR = Path(__file__).resolve().parent
+sys.path.insert(0, str(ROOT_DIR / "src"))
 
 
 class TestRunner:
@@ -116,7 +121,7 @@ class TestRunner:
 
         if self.coverage:
             cmd.extend([
-                "--cov=lokalise_translation_manager",
+                "--cov=src/lokalise_translation_manager",
                 "--cov-report=html",
                 "--cov-report=term"
             ])

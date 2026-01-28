@@ -163,6 +163,17 @@ from pathlib import Path
 from typing import Set, Dict, Tuple
 import configparser
 
+from lokalise_translation_manager.paths import (
+    USER_CONFIG_FILE as CONFIG_PATH,
+    EXCLUDED_LOCALES_FILE as EXCLUDED_LOCALES_PATH,
+    IOS_OUTPUT_DIR as REPORTS_DIR,
+    IOS_FINAL_RESULT_FILE as FINAL_RESULT_CSV,
+    IOS_TOTAL_KEYS_FILE as TOTAL_KEYS_CSV,
+    IOS_SWIFT_FILES_FILE as SWIFT_FILES_CSV,
+    IOS_MISSING_TRANSLATIONS_FILE as MISSING_TRANSLATIONS_CSV,
+    prompt_for_path,
+)
+
 # Optional colorama support for colored console output
 try:
     from colorama import Fore, Style, init
@@ -185,17 +196,6 @@ try:
     table_enabled = True
 except ImportError:
     table_enabled = False
-
-# ==================== DIRECTORY CONFIGURATION ====================
-
-BASE_DIR = Path(__file__).resolve().parent.parent.parent
-CONFIG_PATH = BASE_DIR / "config" / "user_config.json"
-EXCLUDED_LOCALES_PATH = BASE_DIR / "config" / "excluded_locales.ini"
-REPORTS_DIR = BASE_DIR / "reports" / "ios"
-FINAL_RESULT_CSV = REPORTS_DIR / "final_result_ios.csv"
-TOTAL_KEYS_CSV = REPORTS_DIR / "total_keys_used_ios.csv"
-SWIFT_FILES_CSV = REPORTS_DIR / "swift_files.csv"
-MISSING_TRANSLATIONS_CSV = REPORTS_DIR / "missing_ios_translations.csv"
 
 # ==================== UTILITY FUNCTIONS ====================
 
@@ -673,15 +673,21 @@ def main() -> None:
         ios_project_path = config.get("project_paths", {}).get("ios")
         localizable_dir = config.get("lokalise_paths", {}).get("ios")
 
-    # Validate iOS project path
+    # Validate iOS project path - prompt user if invalid
     if not ios_project_path or not os.path.isdir(ios_project_path):
-        print_colored("Invalid or missing iOS project path in config.", Fore.RED)
-        return
+        print_colored("Invalid or missing iOS project path in config.", Fore.YELLOW)
+        ios_project_path = prompt_for_path("ios", "project_paths", ios_project_path)
+        if not ios_project_path:
+            print_colored("Skipping iOS project scan.", Fore.YELLOW)
+            return
 
-    # Validate Lokalise path
+    # Validate Lokalise path - prompt user if invalid
     if not localizable_dir or not os.path.isdir(localizable_dir):
-        print_colored("Invalid or missing Lokalise iOS path in config.", Fore.RED)
-        return
+        print_colored("Invalid or missing Lokalise iOS path in config.", Fore.YELLOW)
+        localizable_dir = prompt_for_path("ios", "lokalise_paths", localizable_dir)
+        if not localizable_dir:
+            print_colored("Skipping iOS Lokalise comparison.", Fore.YELLOW)
+            return
 
     # Start loading spinner in daemon thread
     global stop_loading

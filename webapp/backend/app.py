@@ -48,14 +48,22 @@ from flask_cors import CORS
 import pandas as pd
 import os
 import signal
+import sys
 from typing import Dict, List, Any
 from pathlib import Path
 
+# Add project root to path for imports
+PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
+sys.path.insert(0, str(PROJECT_ROOT / "src"))
+
+try:
+    from lokalise_translation_manager.paths import OUTPUT_DIR as REPORTS_DIR
+except ImportError:
+    # Fallback if paths module not available
+    REPORTS_DIR = PROJECT_ROOT / "output"
+
 app = Flask(__name__)
 CORS(app)
-
-BASE_DIR = Path(__file__).resolve().parent
-REPORTS_DIR = BASE_DIR.parent.parent / "reports"
 
 
 @app.route('/files', methods=['GET'])

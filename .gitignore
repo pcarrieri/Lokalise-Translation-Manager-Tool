@@ -21,8 +21,11 @@ config/*.ini
 # Virtual environments
 venv/
 
-# Generated reports
-reports/
+# Generated output files
+output/
+
+# Data directory (cache and intermediate files)
+data/
 
 # Node modules
 node_modules/
@@ -46,9 +49,6 @@ make_release.sh
 # Local utility scripts
 activate_reviewed_translations.py
 
-# Lokalise downloaded files (project-specific data)
-lokalise_translation_manager/lokalise_files/
-
 # Plugins directory (user customizations)
-lokalise_translation_manager/plugins/
-!lokalise_translation_manager/plugins/__init__.py
+src/lokalise_translation_manager/plugins/
+!src/lokalise_translation_manager/plugins/__init__.py

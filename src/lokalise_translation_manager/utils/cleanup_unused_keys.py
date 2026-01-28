@@ -77,6 +77,15 @@ from pathlib import Path
 from typing import Set, List, Tuple
 from .csv_utils import detect_csv_delimiter
 
+from lokalise_translation_manager.paths import (
+    USER_CONFIG_FILE as CONFIG_FILE,
+    IOS_TOTAL_KEYS_FILE as IOS_KEYS_FILE,
+    ANDROID_TOTAL_KEYS_FILE as ANDROID_KEYS_FILE,
+    LOKALISE_KEYS_FILE,
+    TOTAL_KEYS_USED_FILE as TOTAL_KEYS_FILE,
+    READY_TO_BE_DELETED_FILE,
+)
+
 try:
     from colorama import init, Fore, Style
     init(autoreset=True)
@@ -89,16 +98,6 @@ try:
     table_enabled = True
 except ImportError:
     table_enabled = False
-
-BASE_DIR = Path(__file__).resolve().parent.parent.parent
-REPORTS_DIR = BASE_DIR / "reports"
-CONFIG_FILE = BASE_DIR / "config" / "user_config.json"
-
-IOS_KEYS_FILE = REPORTS_DIR / "ios" / "total_keys_used_ios.csv"
-ANDROID_KEYS_FILE = REPORTS_DIR / "android" / "total_keys_used_android.csv"
-LOKALISE_KEYS_FILE = REPORTS_DIR / "lokalise_keys.csv"
-TOTAL_KEYS_FILE = REPORTS_DIR / "total_keys_used_by_both.csv"
-READY_TO_BE_DELETED_FILE = REPORTS_DIR / "ready_to_be_deleted.csv"
 
 def print_colored(text: str, color=None) -> None:
     """

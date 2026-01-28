@@ -84,6 +84,13 @@ from pathlib import Path
 from typing import Tuple
 from .csv_utils import detect_csv_delimiter
 
+from lokalise_translation_manager.paths import (
+    USER_CONFIG_FILE as CONFIG_PATH,
+    TRANSLATION_DONE_FILE,
+    FINAL_REPORT_FILE,
+    FAILED_UPDATE_FILE,
+)
+
 try:
     from colorama import init, Fore, Style
     from tabulate import tabulate
@@ -92,14 +99,6 @@ try:
 except ImportError:
     colorama_available = False
     tabulate = None
-
-# Paths
-BASE_DIR = Path(__file__).resolve().parent.parent.parent
-CONFIG_PATH = BASE_DIR / "config" / "user_config.json"
-REPORTS_DIR = BASE_DIR / "reports"
-TRANSLATION_DONE_FILE = REPORTS_DIR / "translation_done.csv"
-FINAL_REPORT_FILE = REPORTS_DIR / "final_report.csv"
-FAILED_UPDATE_FILE = REPORTS_DIR / "failed_update.csv"
 
 RATE_LIMIT = 6  # Lokalise allows ~6 req/sec with free plan
 

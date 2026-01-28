@@ -62,6 +62,12 @@ from pathlib import Path
 from collections import defaultdict
 from .csv_utils import detect_csv_delimiter
 
+from lokalise_translation_manager.paths import (
+    IOS_MISSING_TRANSLATIONS_FILE as IOS_CSV,
+    ANDROID_MISSING_TRANSLATIONS_FILE as ANDROID_CSV,
+    MISSING_TRANSLATIONS_FILE as FINAL_CSV,
+)
+
 try:
     from colorama import Fore, init
     init(autoreset=True)
@@ -74,12 +80,6 @@ try:
     table_enabled = True
 except ImportError:
     table_enabled = False
-
-BASE_DIR = Path(__file__).resolve().parent.parent.parent  # Adjusted to go up to root project directory
-REPORTS_DIR = BASE_DIR / "reports"
-IOS_CSV = REPORTS_DIR / "ios" / "missing_ios_translations.csv"
-ANDROID_CSV = REPORTS_DIR / "android" / "missing_android_translations.csv"
-FINAL_CSV = REPORTS_DIR / "missing_translations.csv"
 
 
 def print_colored(text, color):

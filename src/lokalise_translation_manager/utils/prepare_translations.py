@@ -55,19 +55,18 @@ import csv
 from pathlib import Path
 from .csv_utils import detect_csv_delimiter
 
+from lokalise_translation_manager.paths import (
+    MERGED_TRANSLATIONS_RESULT_FILE as MERGED_TRANSLATIONS_FILE,
+    ALL_TRANSLATION_IDS_FILE,
+    READY_TO_TRANSLATE_FILE as OUTPUT_FILE,
+)
+
 try:
     from colorama import init, Fore, Style
     colorama_available = True
     init(autoreset=True)
 except ImportError:
     colorama_available = False
-
-BASE_DIR = Path(__file__).resolve().parent.parent
-REPORTS_DIR = BASE_DIR.parent / "reports"
-READY_DIR = BASE_DIR.parent / "ready_to_be_translated"
-MERGED_TRANSLATIONS_FILE = READY_DIR / "merged_translations_result.csv"
-ALL_TRANSLATION_IDS_FILE = REPORTS_DIR / "all_translation_ids.csv"
-OUTPUT_FILE = REPORTS_DIR / "ready_to_translations.csv"
 
 def print_colored(text, color=None):
     if colorama_available and color:

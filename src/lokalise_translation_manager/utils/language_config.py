@@ -54,6 +54,8 @@ import json
 from pathlib import Path
 from typing import Dict, List, Optional
 
+from lokalise_translation_manager.paths import SUPPORTED_LANGUAGES_FILE as CONFIG_FILE
+
 try:
     from colorama import Fore
     color_enabled = True
@@ -63,9 +65,6 @@ except ImportError:
         CYAN = ''
         YELLOW = ''
         RED = ''
-
-BASE_DIR = Path(__file__).resolve().parent.parent.parent
-CONFIG_FILE = BASE_DIR / "config" / "supported_languages.json"
 
 # Cache for loaded configuration
 _config_cache: Optional[Dict] = None
