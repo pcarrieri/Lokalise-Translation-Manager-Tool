@@ -10,6 +10,9 @@ __pycache__/
 # Config files (user-specific, not package.json)
 config/*.json
 config/*.ini
+!config/*.example.json
+!config/*.example.ini
+!config/supported_languages.json
 
 # Temp/PID files
 /tmp/*.pid
@@ -38,10 +41,11 @@ node_modules/
 init_generator.py
 make_release.sh
 
-# Markdown files (except README and documentation)
+# Markdown files (except README, changelogs, and documentation)
 *.md
 !README.md
 !README.rst
+!changelogs*.md
 !examples/README.md
 !tests/TEST_FRAMEWORK_README.md
 !webapp/frontend/README.md
@@ -49,6 +53,6 @@ make_release.sh
 # Local utility scripts
 activate_reviewed_translations.py
 
-# Plugins directory (user customizations)
-src/lokalise_translation_manager/plugins/
+# Plugins directory (user customizations, keep only __init__.py)
+src/lokalise_translation_manager/plugins/*
 !src/lokalise_translation_manager/plugins/__init__.py

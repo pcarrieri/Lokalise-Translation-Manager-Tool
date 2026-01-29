@@ -1,0 +1,77 @@
+{
+  "_comment": "Centralized language configuration for translation support",
+  "_info": {
+    "description": "This file defines all supported languages for the translation pipeline",
+    "usage": "Add or remove languages here to change what the tool can translate",
+    "fields": {
+      "name": "Human-readable language name (used in OpenAI prompts)",
+      "lokalise_code": "Language code used by Lokalise API (may include region)"
+    }
+  },
+  "languages": {
+    "en": {
+      "name": "English",
+      "lokalise_code": "en"
+    },
+    "de": {
+      "name": "German",
+      "lokalise_code": "de"
+    },
+    "fr": {
+      "name": "French",
+      "lokalise_code": "fr"
+    },
+    "it": {
+      "name": "Italian",
+      "lokalise_code": "it"
+    },
+    "pl": {
+      "name": "Polish",
+      "lokalise_code": "pl"
+    },
+    "sv": {
+      "name": "Swedish",
+      "lokalise_code": "sv"
+    },
+    "nb": {
+      "name": "Norwegian (Bokmal)",
+      "lokalise_code": "nb"
+    },
+    "da": {
+      "name": "Danish",
+      "lokalise_code": "da"
+    },
+    "fi": {
+      "name": "Finnish",
+      "lokalise_code": "fi"
+    },
+    "lt": {
+      "name": "Lithuanian",
+      "lokalise_code": "lt_LT"
+    },
+    "lv": {
+      "name": "Latvian",
+      "lokalise_code": "lv_LV"
+    },
+    "et": {
+      "name": "Estonian",
+      "lokalise_code": "et_EE"
+    },
+    "tr": {
+      "name": "Turkish",
+      "lokalise_code": "tr_TR"
+    },
+    "ar": {
+      "name": "Arabic",
+      "lokalise_code": "ar"
+    },
+    "el": {
+      "name": "Greek",
+      "lokalise_code": "el"
+    },
+    "fa": {
+      "name": "Farsi",
+      "lokalise_code": "fa"
+    }
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "_comment": "Plugin Configuration File - Enable/Disable plugins without deleting them",
+  "_info": {
+    "description": "This file controls which plugins are active in the translation workflow",
+    "plugin_types": {
+      "ACTION": "Execute before translation, can bypass OpenAI translation",
+      "EXTENSION": "Process translated data after translation completes",
+      "PROMPT": "Modify translation prompts (handled in translator module)"
+    },
+    "usage": "Set 'enabled' to false to disable a plugin without deleting the file"
+  },
+  "plugins": {},
+  "settings": {
+    "auto_discover_new_plugins": true,
+    "warn_on_disabled_plugins": true,
+    "fail_on_plugin_error": true
+  }
+}
