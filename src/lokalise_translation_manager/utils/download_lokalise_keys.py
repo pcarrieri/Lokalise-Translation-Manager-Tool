@@ -77,6 +77,16 @@ from pathlib import Path
 from typing import List, Dict, Tuple, Optional
 from .csv_utils import detect_csv_delimiter
 
+from lokalise_translation_manager.paths import (
+    USER_CONFIG_FILE as CONFIG_PATH,
+    OUTPUT_DIR as REPORTS_DIR,
+    EN_TRANSLATIONS_FILE,
+    LOKALISE_KEYS_FILE as CSV_FILE,
+    MISSING_TRANSLATIONS_FILE,
+    MERGED_RESULT_FILE,
+    ALL_TRANSLATION_IDS_FILE,
+)
+
 try:
     from colorama import init, Fore, Style
     init(autoreset=True)
@@ -84,14 +94,6 @@ try:
 except ImportError:
     use_colors = False
 
-# Constants and paths
-BASE_DIR = Path(__file__).resolve().parent.parent
-CONFIG_PATH = BASE_DIR.parent / "config" / "user_config.json"
-REPORTS_DIR = BASE_DIR.parent / "reports"
-EN_TRANSLATIONS_FILE = REPORTS_DIR / "en_translations.csv"
-CSV_FILE = REPORTS_DIR / "lokalise_keys.csv"
-MISSING_TRANSLATIONS_FILE = REPORTS_DIR / "missing_translations.csv"
-MERGED_RESULT_FILE = REPORTS_DIR / "merged_result.csv"
 REQUESTS_PER_SECOND = 6
 
 def print_colored(text: str, color=None) -> None:
@@ -250,7 +252,7 @@ def save_translations(translations: List[Dict]) -> None:
             all_translations[key_id]['language_iso'].append(t['language_iso'])
             all_translations[key_id]['translation_id'].append(t['translation_id'])
 
-        with (REPORTS_DIR / 'all_translation_ids.csv').open('w', newline='') as all_csvfile:
+        with ALL_TRANSLATION_IDS_FILE.open('w', newline='') as all_csvfile:
             all_writer = csv.writer(all_csvfile)
             all_writer.writerow(['key_id', 'language_iso', 'translation_id'])
             for key_id, data in all_translations.items():

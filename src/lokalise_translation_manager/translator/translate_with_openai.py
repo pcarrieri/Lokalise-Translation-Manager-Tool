@@ -123,13 +123,19 @@ from pathlib import Path
 from typing import Set, List, Tuple, Optional, Dict, Any
 from openai import OpenAI, APIConnectionError, RateLimitError, APITimeoutError, APIStatusError
 import importlib.util
-import sys
 
-# Add parent directory to path for relative imports
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from utils.csv_utils import detect_csv_delimiter
-from utils.language_config import get_language_names
-from utils.plugin_manager import is_plugin_enabled, load_plugin_config
+from lokalise_translation_manager.paths import (
+    USER_CONFIG_FILE as CONFIG_PATH,
+    OUTPUT_DIR as REPORTS_DIR,
+    READY_TO_TRANSLATE_FILE as REAL_FILE,
+    READY_TO_TRANSLATE_MOCK_FILE as MOCK_FILE,
+    TRANSLATION_DONE_FILE as OUTPUT_FILE,
+    PLUGINS_DIR,
+    get_input_file,
+)
+from lokalise_translation_manager.utils.csv_utils import detect_csv_delimiter
+from lokalise_translation_manager.utils.language_config import get_language_names
+from lokalise_translation_manager.utils.plugin_manager import is_plugin_enabled, load_plugin_config
 
 # Optional colorama support for colored console output
 try:
@@ -150,19 +156,8 @@ except ImportError:
     class Style:
         RESET_ALL = ''
 
-# ==================== DIRECTORY CONFIGURATION ====================
-
-BASE_DIR = Path(__file__).resolve().parent.parent.parent
-REPORTS_DIR = BASE_DIR / "reports"
-CONFIG_PATH = BASE_DIR / "config" / "user_config.json"
-
 # Input file selection: Use mock file if it exists, otherwise use real file
-MOCK_FILE = REPORTS_DIR / "ready_to_translations_mock.csv"
-REAL_FILE = REPORTS_DIR / "ready_to_translations.csv"
-INPUT_FILE = MOCK_FILE if MOCK_FILE.exists() else REAL_FILE
-
-OUTPUT_FILE = REPORTS_DIR / "translation_done.csv"
-PLUGINS_DIR = BASE_DIR / "lokalise_translation_manager" / "plugins"
+INPUT_FILE = get_input_file()
 
 # ==================== ADVANCED CONFIGURATION ====================
 

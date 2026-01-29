@@ -45,6 +45,11 @@ import webbrowser
 from pathlib import Path
 import importlib.util
 from typing import List, Optional
+
+from lokalise_translation_manager.paths import (
+    TRANSLATION_DONE_FILE,
+    PLUGINS_DIR,
+)
 from lokalise_translation_manager.utils.plugin_manager import (
     get_enabled_plugins_by_type,
     sync_plugin_config,
@@ -66,12 +71,6 @@ except ImportError:
         YELLOW = ''
         RED = ''
         BLUE = ''
-
-# Base directories
-BASE_DIR = Path(__file__).resolve().parent.parent
-REPORTS_DIR = BASE_DIR / "reports"
-TRANSLATION_DONE_FILE = REPORTS_DIR / "translation_done.csv"
-PLUGINS_DIR = BASE_DIR / "lokalise_translation_manager" / "plugins"
 
 
 def print_colored(text: str, color: str) -> None:
@@ -579,15 +578,17 @@ def run_tool() -> None:
         cleanup_module.main()
 
         # ===================================================================
-        # STEP 10: Success & Web UI
+        # STEP 10: Success
         # ===================================================================
-        print_colored("\n✅ All steps completed.", Fore.GREEN)
-
+        print_colored("\n✅ All steps completed successfully!", Fore.GREEN)
         print_colored(
-            "\nOpening browser for CSV report visualization...",
+            "\n📊 Reports generated in the 'output/' directory.",
             Fore.CYAN
         )
-        open_browser()
+        print_colored(
+            "The Web UI will start automatically to view the reports.",
+            Fore.CYAN
+        )
 
     except ModuleNotFoundError as e:
         print_colored(f"Error: Missing module - {e}", Fore.RED)

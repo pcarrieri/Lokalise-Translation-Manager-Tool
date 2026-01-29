@@ -1,0 +1,121 @@
+#!/bin/bash
+
+trap cleanup EXIT
+
+cleanup() {
+  if [ -f /tmp/vite.pid ]; then
+    echo "\n🧹 Cleanup: shutting down React server..."
+    kill "$(cat /tmp/vite.pid)" 2>/dev/null
+    rm /tmp/vite.pid
+  fi
+  if [ -f /tmp/flask.pid ]; then
+    echo "🧹 Cleanup: shutting down Flask server..."
+    kill "$(cat /tmp/flask.pid)" 2>/dev/null
+    rm /tmp/flask.pid
+  fi
+}
+
+# Navigate to project root (bin's parent directory)
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+PROJECT_ROOT="$(dirname "$SCRIPT_DIR")"
+cd "$PROJECT_ROOT"
+
+echo "🔍 Checking for Python 3.8+ ..."
+
+PYTHON_COMMAND=""
+
+if command -v python3 &>/dev/null; then
+  PY_VERSION=$(python3 -c 'import sys; print(".".join(map(str, sys.version_info[:2])))')
+  if [[ "$PY_VERSION" =~ ^3\.[8-9]|[1-9][0-9] ]]; then
+    PYTHON_COMMAND="python3"
+  else
+    echo "❌ Found python3 version $PY_VERSION (must be >= 3.8)"
+  fi
+fi
+
+if [[ -z "$PYTHON_COMMAND" ]] && command -v python &>/dev/null; then
+  PY_VERSION=$(python -c 'import sys; print(".".join(map(str, sys.version_info[:2])))')
+  if [[ "$PY_VERSION" =~ ^3\.[8-9]|[1-9][0-9] ]]; then
+    PYTHON_COMMAND="python"
+  else
+    echo "❌ Found python version $PY_VERSION (must be >= 3.8)"
+  fi
+fi
+
+if [[ -z "$PYTHON_COMMAND" ]]; then
+  echo "❌ ERROR: No suitable Python 3.8+ interpreter found."
+  echo "💡 Please install Python 3.8+ from https://www.python.org/downloads/"
+  read -p "Press ENTER to exit..."
+  exit 1
+fi
+
+echo "✅ Using $PYTHON_COMMAND ($PY_VERSION)"
+
+if [ ! -d "venv" ]; then
+  echo "⚙️  Creating virtual environment..."
+  $PYTHON_COMMAND -m venv venv || {
+    echo "❌ Failed to create virtual environment."
+    exit 1
+  }
+fi
+
+source venv/bin/activate
+
+echo "✅ Virtual environment activated."
+
+# Install main dependencies
+echo "📦 Installing dependencies..."
+pip install -r requirements.txt --quiet
+
+# ============================================================
+# STEP 1: Run the main translation tool
+# ============================================================
+echo ""
+echo "🚀 Launching Lokalise Translation Manager Tool..."
+$PYTHON_COMMAND run.py
+
+# ============================================================
+# STEP 2: Start web servers AFTER tool execution completes
+# ============================================================
+echo ""
+echo "📊 Starting Web UI to view generated reports..."
+
+# Kill existing process on port 5050 if needed
+if lsof -i :5050 &>/dev/null; then
+  echo "🛑 Port 5050 busy, killing existing process..."
+  PID=$(lsof -ti :5050)
+  kill -9 $PID 2>/dev/null
+fi
+
+# Kill existing process on port 5173 if needed
+if lsof -i :5173 &>/dev/null; then
+  echo "🛑 Port 5173 busy, killing existing process..."
+  PID=$(lsof -ti :5173)
+  kill -9 $PID 2>/dev/null
+fi
+
+# Start Flask backend
+(
+  cd webapp/backend
+  pip install -r requirements.txt --quiet
+  python app.py & echo $! > /tmp/flask.pid
+) &
+
+# Start React frontend
+(
+  cd webapp/frontend
+  npm install --silent
+  npm run dev & echo $! > /tmp/vite.pid
+) &
+
+# Wait for servers to start
+echo "⏳ Waiting for servers to start..."
+sleep 5
+
+# Open browser automatically
+echo "🌐 Opening browser at http://localhost:5173 ..."
+open http://localhost:5173 2>/dev/null || xdg-open http://localhost:5173 2>/dev/null || echo "⚠️  Could not open browser automatically. Please open http://localhost:5173 manually."
+
+echo ""
+echo "✅ Web UI is running. Press ENTER to close servers and exit."
+read -p ""

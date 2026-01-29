@@ -1,0 +1,13 @@
+{
+  "lokalise": {
+    "project_id": "YOUR_LOKALISE_PROJECT_ID",
+    "api_key": "YOUR_LOKALISE_API_KEY"
+  },
+  "openai": {
+    "api_key": "YOUR_OPENAI_API_KEY"
+  },
+  "project_paths": {
+    "ios": "/path/to/your/ios/project",
+    "android": "/path/to/your/android/project"
+  }
+}

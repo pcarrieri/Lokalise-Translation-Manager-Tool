@@ -107,6 +107,12 @@ import threading
 from pathlib import Path
 from typing import Optional
 
+from lokalise_translation_manager.paths import (
+    USER_CONFIG_FILE as CONFIG_PATH,
+    IOS_CACHE_DIR,
+    ANDROID_CACHE_DIR,
+)
+
 if os.name == 'nt':
     import msvcrt
 else:
@@ -118,8 +124,6 @@ try:
     use_colors = True
 except ImportError:
     use_colors = False
-
-CONFIG_PATH = Path("config/user_config.json")
 
 
 def download_file(download_url: str, save_path: Path) -> None:
@@ -420,8 +424,8 @@ def main() -> None:
     project_id = config["lokalise"]["project_id"]
     api_key = config["lokalise"]["api_key"]
 
-    ios_path = Path("lokalise_translation_manager/lokalise_files/ios")
-    android_path = Path("lokalise_translation_manager/lokalise_files/android")
+    ios_path = IOS_CACHE_DIR
+    android_path = ANDROID_CACHE_DIR
 
     ios_exists = ios_path.exists() and any(ios_path.glob("*"))
     android_exists = android_path.exists() and any(android_path.glob("*"))

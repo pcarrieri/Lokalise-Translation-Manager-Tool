@@ -194,6 +194,16 @@ from pathlib import Path
 from typing import Set, Dict, Tuple
 import configparser
 
+from lokalise_translation_manager.paths import (
+    USER_CONFIG_FILE as CONFIG_PATH,
+    EXCLUDED_LOCALES_FILE as EXCLUDED_LOCALES_PATH,
+    ANDROID_OUTPUT_DIR as REPORTS_DIR,
+    ANDROID_FINAL_RESULT_FILE as FINAL_RESULT_CSV,
+    ANDROID_TOTAL_KEYS_FILE as TOTAL_KEYS_CSV,
+    ANDROID_MISSING_TRANSLATIONS_FILE as MISSING_TRANSLATIONS_CSV,
+    prompt_for_path,
+)
+
 # Optional colorama support for colored console output
 try:
     from colorama import Fore, Style, init
@@ -216,16 +226,6 @@ try:
     table_enabled = True
 except ImportError:
     table_enabled = False
-
-# ==================== DIRECTORY CONFIGURATION ====================
-
-BASE_DIR = Path(__file__).resolve().parent.parent.parent
-CONFIG_PATH = BASE_DIR / "config" / "user_config.json"
-EXCLUDED_LOCALES_PATH = BASE_DIR / "config" / "excluded_locales.ini"
-REPORTS_DIR = BASE_DIR / "reports" / "android"
-FINAL_RESULT_CSV = REPORTS_DIR / "final_result_android.csv"
-TOTAL_KEYS_CSV = REPORTS_DIR / "total_keys_used_android.csv"
-MISSING_TRANSLATIONS_CSV = REPORTS_DIR / "missing_android_translations.csv"
 
 # ==================== UTILITY FUNCTIONS ====================
 
@@ -800,15 +800,21 @@ def main() -> None:
         android_project_path = config.get("project_paths", {}).get("android")
         values_dir = config.get("lokalise_paths", {}).get("android")
 
-    # Validate Android project path
+    # Validate Android project path - prompt user if invalid
     if not android_project_path or not os.path.isdir(android_project_path):
-        print_colored("Invalid or missing Android project path in config.", Fore.RED)
-        return
+        print_colored("Invalid or missing Android project path in config.", Fore.YELLOW)
+        android_project_path = prompt_for_path("android", "project_paths", android_project_path)
+        if not android_project_path:
+            print_colored("Skipping Android project scan.", Fore.YELLOW)
+            return
 
-    # Validate Lokalise path
+    # Validate Lokalise path - prompt user if invalid
     if not values_dir or not os.path.isdir(values_dir):
-        print_colored("Invalid or missing Lokalise Android path in config.", Fore.RED)
-        return
+        print_colored("Invalid or missing Lokalise Android path in config.", Fore.YELLOW)
+        values_dir = prompt_for_path("android", "lokalise_paths", values_dir)
+        if not values_dir:
+            print_colored("Skipping Android Lokalise comparison.", Fore.YELLOW)
+            return
 
     # Start loading spinner in daemon thread
     global stop_loading
