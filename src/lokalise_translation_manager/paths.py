@@ -292,22 +292,38 @@ def validate_and_update_config() -> dict:
     """
     import json
 
+    # Ensure config directory exists
+    USER_CONFIG_FILE.parent.mkdir(parents=True, exist_ok=True)
+
     # Load existing config or create empty
     if USER_CONFIG_FILE.exists():
-        with open(USER_CONFIG_FILE, 'r', encoding='utf-8') as f:
-            config = json.load(f)
+        try:
+            with open(USER_CONFIG_FILE, 'r', encoding='utf-8') as f:
+                config = json.load(f)
+        except (json.JSONDecodeError, Exception) as e:
+            print(f"⚠️  Config file exists but is invalid: {e}")
+            print("   Creating a new configuration...")
+            config = {}
     else:
+        print("📝 No configuration file found. Creating new configuration...")
         config = {}
 
     config_updated = False
 
-    # Ensure nested structures exist
+    # If config was empty or newly created, mark as updated to ensure it gets saved
+    if not config:
+        config_updated = True
+
+    # Ensure nested structures exist - track if we add any
     if "lokalise" not in config:
         config["lokalise"] = {}
+        config_updated = True
     if "openai" not in config:
         config["openai"] = {}
+        config_updated = True
     if "project_paths" not in config:
         config["project_paths"] = {}
+        config_updated = True
 
     # Validate Lokalise project_id
     if not config["lokalise"].get("project_id"):
@@ -428,9 +444,20 @@ def prompt_for_path(platform: str, path_type: str, current_path: Optional[str] =
         if Path(new_path).is_dir():
             # Update the configuration file
             try:
-                with open(USER_CONFIG_FILE, 'r', encoding='utf-8') as f:
-                    config = json.load(f)
+                # Ensure config directory exists
+                USER_CONFIG_FILE.parent.mkdir(parents=True, exist_ok=True)
 
+                # Load existing config or create empty
+                if USER_CONFIG_FILE.exists():
+                    try:
+                        with open(USER_CONFIG_FILE, 'r', encoding='utf-8') as f:
+                            config = json.load(f)
+                    except (json.JSONDecodeError, Exception):
+                        config = {}
+                else:
+                    config = {}
+
+                # Ensure nested structure exists
                 if path_type not in config:
                     config[path_type] = {}
 
