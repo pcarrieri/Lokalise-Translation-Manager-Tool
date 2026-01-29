@@ -1,0 +1,1 @@
+bin/lokalise-tool.bat
